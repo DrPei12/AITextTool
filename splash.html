@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Entry Animation</title>
+    <style>
+        /* --- 全局设置 --- */
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #7FB2F0;
+            /* 图标背景主色调 */
+            /* 添加微弱的渐变增加质感 */
+            background: linear-gradient(135deg, #89C4F4 0%, #64A5E8 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- 1. 模拟文本块 --- */
+        .text-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            opacity: 1;
+            transition: opacity 0.5s;
+            position: absolute;
+            top: 40%;
+            /* 稍微偏上 */
+        }
+
+        .line {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            width: 0;
+            animation: writeLine 0.8s ease-out forwards;
+        }
+
+        .line:nth-child(1) {
+            width: 180px;
+            animation-delay: 0.1s;
+        }
+
+        .line:nth-child(2) {
+            width: 140px;
+            animation-delay: 0.2s;
+        }
+
+        .line:nth-child(3) {
+            width: 200px;
+            animation-delay: 0.3s;
+        }
+
+        /* --- 2. 选中动画 (Highlight) --- */
+        .highlight {
+            position: absolute;
+            top: 13px;
+            /* 覆盖第二行 */
+            left: -5px;
+            height: 22px;
+            /* 比文字行稍高 */
+            background: rgba(255, 255, 255, 0.9);
+            width: 0;
+            border-radius: 4px;
+            mix-blend-mode: overlay;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            animation: selectText 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            animation-delay: 1.0s;
+            /* 等文字写完后开始选中 */
+        }
+
+        /* --- 3. 能量传输线条 (SVG) --- */
+        .connection-svg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .path-line {
+            fill: none;
+            stroke: #fff;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 300;
+            stroke-dashoffset: 300;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.8));
+            opacity: 0;
+        }
+
+        /* --- 4. AI 大脑/灯泡 (SVG) --- */
+        .brain-icon {
+            position: absolute;
+            top: 30%;
+            /* 最终位置 */
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .brain-path {
+            fill: none;
+            stroke: #fff;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* --- 关键帧动画 --- */
+
+        /* 文字出现 */
+        @keyframes writeLine {
+            from {
+                width: 0;
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 模拟光标选中 */
+        @keyframes selectText {
+            0% {
+                width: 0;
+                opacity: 1;
+            }
+
+            80% {
+                width: 150px;
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            100% {
+                width: 150px;
+                opacity: 0;
+                transform: scale(0);
+            }
+
+            /* 选中后收缩消失 */
+        }
+
+        /* 整体容器淡出（用于动画结束进入APP） */
+        .fade-out {
+            animation: pageExit 0.6s ease-in-out forwards;
+        }
+
+        @keyframes pageExit {
+            to {
+                opacity: 0;
+                transform: scale(1.1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="animContainer">
+
+        <!-- 第一阶段：文本模拟 -->
+        <div class="text-group" id="textGroup">
+            <div class="line"></div>
+            <div class="line" style="position: relative;">
+                <!-- 选中高亮块 -->
+                <div class="highlight"></div>
+            </div>
+            <div class="line"></div>
+        </div>
+
+        <!-- 第二阶段：连接线与AI图标 -->
+        <svg class="connection-svg" viewBox="0 0 200 200">
+            <!-- 一条类似你图标中的S型曲线，从文本位置连向大脑位置 -->
+            <path id="energyPath" class="path-line" d="M 70 110 C 100 110, 100 80, 130 80" />
+
+            <!-- 简化的灯泡/大脑图标 -->
+            <g id="brainIcon" class="brain-icon">
+                <!-- 灯泡轮廓 -->
+                <path class="brain-path"
+                    d="M 130 50 C 115 50, 110 65, 110 75 C 110 85, 120 90, 120 95 L 120 100 L 140 100 L 140 95 C 140 90, 150 85, 150 75 C 150 65, 145 50, 130 50 Z" />
+                <!-- 内部的脑纹/灯丝 -->
+                <path class="brain-path" d="M 125 65 C 125 65, 130 60, 135 65" />
+                <path class="brain-path" d="M 130 75 L 130 85" />
+            </g>
+        </svg>
+
+    </div>
+
+    <script>
+        // 这是一个简单的JS编排，用于控制复杂的动画时序
+        document.addEventListener('DOMContentLoaded', () => {
+            const textGroup = document.getElementById('textGroup');
+            const energyPath = document.getElementById('energyPath');
+            const brainIcon = document.getElementById('brainIcon');
+            const container = document.getElementById('animContainer');
+
+            // 1. 等待“选中”动画 (CSS中定义了约1.8s结束)
+            setTimeout(() => {
+                // 文字块缩小消失
+                textGroup.style.transform = "scale(0)";
+                textGroup.style.opacity = "0";
+
+                // 2. 启动线条传输动画
+                energyPath.style.opacity = "1";
+                // 使用Web Animations API绘制线条
+                energyPath.animate([
+                    { strokeDashoffset: 300 },
+                    { strokeDashoffset: 0 }
+                ], {
+                    duration: 600,
+                    easing: 'ease-out',
+                    fill: 'forwards'
+                }).onfinish = () => {
+
+                    // 3. 线条到达后，线条消失，大脑浮现并脉冲
+                    energyPath.style.opacity = "0"; // 隐藏线条
+                    brainIcon.style.opacity = "1";
+
+                    brainIcon.animate([
+                        { transform: 'scale(0.5)', opacity: 0, filter: 'blur(10px)' },
+                        { transform: 'scale(1.2)', opacity: 1, filter: 'blur(0px)', offset: 0.6 },
+                        { transform: 'scale(1)', opacity: 1 }
+                    ], {
+                        duration: 500,
+                        easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        fill: 'forwards'
+                    });
+
+                    // 模拟“灵感爆发”的光晕
+                    brainIcon.style.filter = "drop-shadow(0 0 15px rgba(255,255,255,0.9))";
+
+                    // 4. 最终离场，通知Android App加载完成
+                    setTimeout(() => {
+                        // 这里可以调用Android接口，或者简单地淡出
+                        container.classList.add('fade-out');
+
+                        // 模拟：告诉Android "动画结束了，请销毁我并显示主界面"
+                        // if(window.AndroidInterface) {
+                        //     window.AndroidInterface.onAnimationComplete();
+                        // }
+                    }, 800);
+                };
+
+            }, 1700); // 对应CSS中选中动画结束的时间点
+        });
+    </script>
+</body>
+
+</html>

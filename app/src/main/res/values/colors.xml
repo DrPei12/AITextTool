@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Icon background color -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Splash background color (matches HTML) -->
+    <color name="splash_background">#7FB2F0</color>
+</resources>

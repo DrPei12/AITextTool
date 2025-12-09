@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">AI 划词助手</string>
+    <string name="settings_title">AI 助手配置</string>
+    <string name="hint_base_url">API Base URL</string>
+    <string name="hint_api_key">API Key</string>
+    <string name="hint_model_name">Model Name</string>
+    <string name="button_save">保存配置</string>
+    <string name="toast_save_success">保存成功</string>
+    <string name="usage_instruction">使用说明：配置完成后，请选中任意文字并在系统菜单中选择\'AI 助手\'使用。</string>
+</resources>
